@@ -634,13 +634,13 @@ test("multi-product WhatsApp message keeps each quantity next to its explicit la
   }
 });
 
-test("Sotara 400 and Kreva 300 stay synchronized through page, schema, cart and checkout", async ({
+test("Sotara 400 and Kreva 400 stay synchronized through page, schema, cart and checkout", async ({
   page,
   request,
 }) => {
   const cases = [
     { id: "m-31", slug: "sotara-gel-50gm", price: 400 },
-    { id: "m-60", slug: "kreva-gel-for-men", price: 300 },
+    { id: "m-60", slug: "kreva-gel-for-men", price: 400 },
   ];
   let payload: Record<string, unknown> | undefined;
   await page.route("**/api/submit-order", async (route) => {
@@ -671,11 +671,37 @@ test("Sotara 400 and Kreva 300 stay synchronized through page, schema, cart and 
   await page.getByPlaceholder("المدينة، الشارع، رقم العمارة").fill("القاهرة، عنوان اختبار محلي");
   await page.getByRole("button", { name: /تأكيد الطلب المباشر/ }).click();
   await expect(page).toHaveURL(/\/order-confirmed$/);
-  expect(payload?.subtotalBeforeDiscount).toBe(700);
+  expect(payload?.subtotalBeforeDiscount).toBe(800);
   expect(payload?.items).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ id: "m-31", qty: 1 }),
       expect.objectContaining({ id: "m-60", qty: 1 }),
     ]),
   );
+});
+
+test("Kreva current price is used in the feed and in an older saved cart", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/catalog-feed.xml");
+  expect(response.ok()).toBe(true);
+  const feed = await response.text();
+  const item = feed.match(/<item>\s*<g:id>m-60<\/g:id>[\s\S]*?<\/item>/)?.[0];
+  expect(item).toContain("<g:price>400 EGP</g:price>");
+
+  await page.addInitScript(() => {
+    localStorage.setItem("elysr_cart_v3", JSON.stringify([{ id: "m-60", qty: 1, price: 300 }]));
+  });
+  await page.goto("/cart");
+  await expect(page.getByText("جل كريفا", { exact: false }).first()).toBeVisible();
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const cart = JSON.parse(localStorage.getItem("elysr_cart_v3") || "[]");
+        return cart.find((product: { id: string }) => product.id === "m-60")?.price;
+      }),
+    )
+    .toBe(400);
+  await expect(page.getByText(/400 ج\.م/).first()).toBeVisible();
 });

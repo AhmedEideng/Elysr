@@ -38,9 +38,9 @@ describe("absoluteUrl", () => {
 
 describe("shareProductText", () => {
   it("includes name, price and ends with a clean absolute link", () => {
-    const text = shareProductText("جل كريفا 50 جم", 300, "/products/kreva-gel-for-men");
+    const text = shareProductText("جل كريفا 50 جم", 400, "/products/kreva-gel-for-men");
     expect(text).toContain("جل كريفا 50 جم");
-    expect(text).toContain("300 ج.م");
+    expect(text).toContain("400 ج.م");
     const lines = text.split("\n");
     expect(lines[lines.length - 1]).toBe("https://elysrmedical.store/products/kreva-gel-for-men");
   });

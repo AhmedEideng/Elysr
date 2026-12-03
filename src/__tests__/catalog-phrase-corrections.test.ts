@@ -41,8 +41,9 @@ describe("phrase-only catalog corrections", () => {
     // (m-53) و«الأكثر مبيعاً» (m-12، w-07) كانت ادعاءات تفوق غير قابلة للتحقق —
     // صارت نفس شارة بطاقة المنتج (انتصاب وتأخير / انتصاب / رغبة وإثارة)، فلا
     // يختلف الكارت عن صفحة المنتج. لا اسم ولا سعر ولا تصنيف ولا bundle تغيّر.
+    // Owner-approved Kreva price update: 300 → 400 EGP.
     expect(createHash("sha256").update(JSON.stringify(fields)).digest("hex")).toBe(
-      "272024ee25ee87f73534a7942650e089ca2362da1fc6343804c824d8c12c7815",
+      "2ea7df4c445bc6264761aa7023518d32d05ab2b721f7e21d5e474c788efa25b5",
     );
   });
   it("corrects discrete ingredient and language errors without removing the original descriptions", () => {

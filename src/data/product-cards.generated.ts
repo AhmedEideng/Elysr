@@ -745,7 +745,7 @@ export const productCards: ProductCardView[] = [
     name: "جل كريفا الألماني المتطور للرجال (50 جم)",
     nameEn: "Kreva Gel – Advanced Formula for Men",
     category: "men",
-    price: 300,
+    price: 400,
     stock: 5000,
     emoji: "🛡️",
     image: "/images/kreva-gel-for-men.webp",

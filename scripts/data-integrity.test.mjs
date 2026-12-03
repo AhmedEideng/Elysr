@@ -212,7 +212,7 @@ try {
         description,
         "جل كريفا للرجال (Kreva Gel 50GM) هو تركيبة جل كريمي متخصصة ثنائية المفعول (ساخن وبارد) لدعم الأداء والتحكم في وقت العلاقة. يجمع زيت Cayenne Oil الذي ينشط…",
       );
-      assert.equal(product.price, 300);
+      assert.equal(product.price, 400);
       assert.equal(product.stock, 5000);
       assert.equal(product.rating, undefined);
       assert.equal(product.reviews, undefined);

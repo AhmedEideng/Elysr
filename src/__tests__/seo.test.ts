@@ -202,7 +202,7 @@ describe("product metadata templates", () => {
 describe("Kreva product search context", () => {
   it("restores August 17 content with current price and stock, without ratings", async () => {
     const kreva = products.find((item) => item.id === "m-60")!;
-    expect(kreva.price).toBe(300);
+    expect(kreva.price).toBe(400);
     expect(kreva.slug).toBe("kreva-gel-for-men");
     expect(kreva.titleLatin).toBeUndefined();
     expect(kreva.rating).toBeUndefined();
@@ -235,7 +235,7 @@ describe("Kreva product search context", () => {
       "هل جل كريفا يخدّر أو يفقد الإحساس؟",
       "ما التحذيرات قبل استخدام جل كريفا؟",
     ]);
-    expect(faqs[0].answer).toContain("300 جنيه");
+    expect(faqs[0].answer).toContain("400 جنيه");
     expect(faqs[5].answer).toBe(
       "يتم التوصيل داخل القاهرة والجيزة خلال 24-48 ساعة عمل. أما باقي محافظات الجمهورية فيستغرق الشحن من 2 إلى 4 أيام عمل كحد أقصى.",
     );
