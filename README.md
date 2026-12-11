@@ -415,7 +415,7 @@ workflow, not a generic catalog test; it needs an article target and its service
 
 ## Current release and loading behavior
 
-**Version 2.3.4 · asset cache 123. Documentation reflects the current catalog and homepage-device update.**
+**Version 2.3.4 · asset cache 124. Documentation reflects the current catalog and homepage-device update.**
 
 - Version lives in `package.json` and `package-lock.json`; cache version lives in
   `config/cache-version.json` and is consumed through `CACHE_VERSION`.

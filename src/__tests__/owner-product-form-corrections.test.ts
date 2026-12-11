@@ -24,6 +24,16 @@ describe("owner product form corrections", () => {
     expect(p.usage).toContain("٥ إلى ٧ قطرات عن طريق الفم");
     expect(text).not.toContain("العبوة");
     expect(p.description).toContain("لدعم الرغبة والإثارة");
+    for (const ingredient of [
+      "إل-أرجينين",
+      "الجينسنج الأحمر",
+      "الماكا",
+      "الجنكة بيلوبا",
+      "B6",
+      "B12",
+    ]) {
+      expect(p.ingredients).toContain(ingredient);
+    }
   });
   it("describes Golden Horse Plus as honey, not paste", () => {
     const p = products.find((x) => x.id === "m-20")!;
