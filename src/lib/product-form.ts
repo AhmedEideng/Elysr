@@ -61,6 +61,8 @@ export const getBundleProductType = (
   if (presentation) return presentation;
   if (/عسل|honey/.test(text)) return "honey";
   if (/شيكول|شوكول|chocolate/.test(text)) return "chocolate";
+  // The visible name is authoritative when a legacy URL still says spray.
+  if (/قطر|قطرات|drops/i.test(`${product.name} ${product.nameEn}`)) return "drops";
   if (/بخاخ|spray/.test(text)) return "spray";
   if (/قطر|قطرات|drops/.test(text)) return "drops";
   if (/علك|لبان|gum/.test(text)) return "gum";

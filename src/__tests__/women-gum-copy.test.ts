@@ -64,7 +64,7 @@ describe("women's gum wording and owner-confirmed Marcin form", () => {
     // ودخل مرشحي العسل — إعادة ترتيب مقصودة، والعدد 3 لكل باقة كما هو.
     const bundles = products.map((p) => [p.id, getCrossSellsForProduct(p).map((item) => item.id)]);
     expect(createHash("sha256").update(JSON.stringify(bundles)).digest("hex")).toBe(
-      "426a4a9fc7c8c2fa360aa665414eb84bfafd3fe577b35f9a6bf8734f731a01f3",
+      "9d4285e29b821c3c48f097f0bf3535ecdd35507a0dbfb004e31b175d301f844a",
     );
   });
 });

@@ -48,7 +48,7 @@ describe("phrase-only catalog corrections", () => {
     // يختلف الكارت عن صفحة المنتج. لا اسم ولا سعر ولا تصنيف ولا bundle تغيّر.
     // Owner-approved product-by-product price proposal; exempt items stay unchanged.
     expect(createHash("sha256").update(JSON.stringify(fields)).digest("hex")).toBe(
-      "982861b827431b2aeff9c3fb0cfbf1e200fbe4853dd1afae45fa88d37cff5b30",
+      "7dbea64fde54b78cf39a6a2ad87555d95bbb412af235ed25900d5c073c1f15ff",
     );
   });
   it("corrects discrete ingredient and language errors without removing the original descriptions", () => {

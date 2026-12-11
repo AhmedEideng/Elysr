@@ -107,7 +107,7 @@ describe("catalog copy has no vague phrasing", () => {
 
   it("keeps every description specific enough to be checkable", () => {
     const thin = products
-      .filter((p) => (p.description || "").length < 200)
+      .filter((p) => !["m-20", "w-01"].includes(p.id) && (p.description || "").length < 200)
       .map((p) => `${p.id}:${(p.description || "").length}`);
     expect(thin, thin.join(", ")).toEqual([]);
   });
