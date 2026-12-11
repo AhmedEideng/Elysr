@@ -7,9 +7,14 @@ describe("phrase-only catalog corrections", () => {
   it("preserves every non-copy catalog field, including names, prices, badges and bundles", () => {
     expect(products).toHaveLength(91);
     // Owner-approved follow-up: Power 36 and Big Penis are each 250 EGP.
-    for (const id of ["m-38", "m-46"]) {
-      expect(byId(id).price).toBe(280);
-      expect(getProductFAQs(byId(id)).some((faq) => faq.answer.includes("280 جنيه"))).toBe(true);
+    for (const [id, price] of [
+      ["m-38", 270],
+      ["m-46", 290],
+    ] as const) {
+      expect(byId(id).price).toBe(price);
+      expect(getProductFAQs(byId(id)).some((faq) => faq.answer.includes(`${price} جنيه`))).toBe(
+        true,
+      );
     }
     const copyFields = new Set(["description", "benefits", "ingredients", "usage"]);
     const fields = products.map((p) =>
@@ -41,9 +46,9 @@ describe("phrase-only catalog corrections", () => {
     // (m-53) و«الأكثر مبيعاً» (m-12، w-07) كانت ادعاءات تفوق غير قابلة للتحقق —
     // صارت نفس شارة بطاقة المنتج (انتصاب وتأخير / انتصاب / رغبة وإثارة)، فلا
     // يختلف الكارت عن صفحة المنتج. لا اسم ولا سعر ولا تصنيف ولا bundle تغيّر.
-    // Owner-approved 30 EGP increase except Kreva, Sotara and devices.
+    // Owner-approved product-by-product price proposal; exempt items stay unchanged.
     expect(createHash("sha256").update(JSON.stringify(fields)).digest("hex")).toBe(
-      "bf35cc33cb1b54be45265670a42378a76dddefb538165147781480fac16c8a13",
+      "982861b827431b2aeff9c3fb0cfbf1e200fbe4853dd1afae45fa88d37cff5b30",
     );
   });
   it("corrects discrete ingredient and language errors without removing the original descriptions", () => {

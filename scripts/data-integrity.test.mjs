@@ -296,7 +296,7 @@ try {
   assert.ok(products.some((p) => p.id === "m-37" && p.slug === "cialis-tadalafil-20mg-30-tablets"));
   const overtime = products.find((p) => p.id === "m-08");
   assert.equal(overtime?.slug, "overtime-erection-delay");
-  assert.equal(overtime.price, 380);
+  assert.equal(overtime.price, 370);
   assert.equal(overtime.stock, 5000);
   assert.equal(siteConfig.isMerchantFeedExcluded(overtime), true);
   assert.ok(!vercel.redirects.some((r) => r.source === "/products/overtime-erection-delay"));

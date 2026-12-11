@@ -26,7 +26,7 @@ describe("women's gum wording and owner-confirmed Marcin form", () => {
     }
     for (const id of ["w-10", "w-11", "w-13"]) {
       expect(product(id).usage, id).toContain("توقّفي");
-      expect(product(id).price, id).toBe(280);
+      expect(product(id).price, id).toBe(id === "w-11" ? 270 : 290);
     }
     expect(product("w-11").usage).toContain("أمراض مزمنة");
     // (Round 8) صيغة التحذير وُحّدت: «تناول أدوية» بدل «تتناولين أدوية» — نفس المعنى بلا مخاطبة شخصية.
