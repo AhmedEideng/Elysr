@@ -67,9 +67,9 @@ describe("hand-written prices in SEO guides", () => {
     expect(page).toBeTruthy();
     const text = JSON.stringify(page);
     for (const [id, price] of [
-      ["m-18", 180],
-      ["m-11", 400],
-      ["m-12", 300],
+      ["m-18", 210],
+      ["m-11", 430],
+      ["m-12", 330],
     ] as const) {
       expect(products.find((p) => p.id === id)!.price, `${id} price changed`).toBe(price);
       expect(text, `${id} price ${price} ج.م missing from the guide`).toContain(`${price} ج.م`);

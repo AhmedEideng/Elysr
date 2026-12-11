@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/g/collect**", (route) => route.abort());
 });
 
-test("HILTI women is discoverable, has working responsive images and a 200 EGP offer", async ({
+test("HILTI women is discoverable, has working responsive images and a 230 EGP offer", async ({
   page,
   request,
 }) => {
@@ -31,7 +31,7 @@ test("HILTI women is discoverable, has working responsive images and a 200 EGP o
     `https://elysrmedical.store/products/${slug}`,
   );
   const schema = JSON.parse((await page.locator("script#ldjson-product").textContent())!);
-  expect(Number(schema.offers.price)).toBe(200);
+  expect(Number(schema.offers.price)).toBe(230);
   expect(schema.aggregateRating).toBeUndefined();
   await expect(page.getByText("المكونات / التركيبة", { exact: true })).toBeVisible();
   await expect(
@@ -53,16 +53,16 @@ test("HILTI women is discoverable, has working responsive images and a 200 EGP o
   ).toBeVisible();
 });
 
-test("both HILTI editions retain their 200 EGP prices in the cart", async ({ page }) => {
+test("both HILTI editions retain their 230 EGP prices in the cart", async ({ page }) => {
   for (const slug of ["hilti-bitter-chocolate-man", "hilti-bitter-chocolate-for-women"]) {
     await page.goto(`/products/${slug}`);
     const schema = JSON.parse((await page.locator("script#ldjson-product").textContent())!);
-    expect(Number(schema.offers.price)).toBe(200);
+    expect(Number(schema.offers.price)).toBe(230);
     await page.getByRole("button", { name: "إضافة للسلة", exact: true }).click();
   }
   const cart = await page.evaluate(() => JSON.parse(localStorage.getItem("elysr_cart_v3") || "[]"));
   expect(cart).toHaveLength(2);
-  expect(cart.map((item: { price: number }) => item.price)).toEqual([200, 200]);
+  expect(cart.map((item: { price: number }) => item.price)).toEqual([230, 230]);
   await page.goto("/cart");
   await expect(
     page.getByText("شوكولاتة هيلتي الداكنة للنساء (HILTI) — 50 جم", { exact: true }).first(),

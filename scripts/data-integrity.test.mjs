@@ -291,12 +291,12 @@ try {
   assert.ok(articles.length >= 51, "Expected at least 51 articles");
   const cialisFour = products.find((p) => p.id === "m-64");
   assert.equal(cialisFour?.slug, "cialis-tadalafil-20mg-4-tablets");
-  assert.equal(cialisFour.price, 450);
+  assert.equal(cialisFour.price, 480);
   assert.equal(siteConfig.isMerchantFeedExcluded(cialisFour), true);
   assert.ok(products.some((p) => p.id === "m-37" && p.slug === "cialis-tadalafil-20mg-30-tablets"));
   const overtime = products.find((p) => p.id === "m-08");
   assert.equal(overtime?.slug, "overtime-erection-delay");
-  assert.equal(overtime.price, 350);
+  assert.equal(overtime.price, 380);
   assert.equal(overtime.stock, 5000);
   assert.equal(siteConfig.isMerchantFeedExcluded(overtime), true);
   assert.ok(!vercel.redirects.some((r) => r.source === "/products/overtime-erection-delay"));

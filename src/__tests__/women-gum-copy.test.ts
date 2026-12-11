@@ -26,7 +26,7 @@ describe("women's gum wording and owner-confirmed Marcin form", () => {
     }
     for (const id of ["w-10", "w-11", "w-13"]) {
       expect(product(id).usage, id).toContain("توقّفي");
-      expect(product(id).price, id).toBe(250);
+      expect(product(id).price, id).toBe(280);
     }
     expect(product("w-11").usage).toContain("أمراض مزمنة");
     // (Round 8) صيغة التحذير وُحّدت: «تناول أدوية» بدل «تتناولين أدوية» — نفس المعنى بلا مخاطبة شخصية.
@@ -36,7 +36,7 @@ describe("women's gum wording and owner-confirmed Marcin form", () => {
   it("presents and searches Marcin as gum while preserving its URL, price and stock", () => {
     const marcin = product("w-21");
     expect(marcin.name).toBe("لبان مارسين اللذيذ بنكهة الكرز للنساء (Marcin Cherry)");
-    expect(marcin).toMatchObject({ slug: "marcin-cherry-women", price: 200, stock: 5000 });
+    expect(marcin).toMatchObject({ slug: "marcin-cherry-women", price: 230, stock: 5000 });
     expect(marcin.description).toContain("علكة مارسين");
     expect(marcin.description).not.toContain("أقراص");
     expect(marcin.ingredients).not.toContain("للقرص");
