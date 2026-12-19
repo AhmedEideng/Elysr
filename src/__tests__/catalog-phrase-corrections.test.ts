@@ -81,7 +81,7 @@ describe("phrase-only catalog corrections", () => {
   });
   it("keeps confirmed copy and removes contradictory usage-count estimates", () => {
     expect(byId("w-26").description).toContain("غيّري الروتين بطريقتك");
-    expect(byId("m-01").description).toContain("الحل الشامل الثلاثي الأبعاد");
+    expect(byId("m-01").description).toContain("30 كبسولة");
     expect(byId("w-03").usage).not.toContain("3-5 استخدامات");
     expect(JSON.stringify(getProductFAQs(byId("w-03")))).not.toContain("3-5 استخدامات");
     expect(byId("m-42").usage).not.toContain("1-2 كيس");
