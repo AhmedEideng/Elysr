@@ -70,11 +70,7 @@ export function LegacyProductReviews({
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
           <EyeOff className="h-4 w-4" />
         </div>
-        <p className="leading-relaxed">
-          🔒 <strong>حفاظاً على السرية التامة والخصوصية المطلقة لعملائنا:</strong> يتم حجب أسماء
-          المشترين وتعميتها برمجياً (Blur Effect) لضمان حماية وسرية هويتكم الطبية والزوجية بنسبة
-          100%.
-        </p>
+        <p className="leading-relaxed">🔒 حفاظاً على الخصوصية، نعرض أسماء المراجعين بشكل مختصر.</p>
       </div>
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 border-b pb-8">
@@ -108,8 +104,8 @@ export function LegacyProductReviews({
             <div className="flex items-start justify-between mb-3">
               <div>
                 <div className="flex items-center gap-2 font-bold text-foreground">
-                  {/* 🔒 تأثير التعمية والبلور للاسم لحفظ الخصوصية */}
-                  <span className="blur-[4px] select-none pointer-events-none tracking-widest text-slate-500/80 bg-slate-100/50 px-2.5 py-0.5 rounded-lg text-xs font-black">
+                  {/* الأسماء مختصرة في مصدر البيانات، وليس بالتمويه البصري فقط. */}
+                  <span className="tracking-widest text-slate-500/80 bg-slate-100/50 px-2.5 py-0.5 rounded-lg text-xs font-black">
                     {review.name}
                   </span>
 

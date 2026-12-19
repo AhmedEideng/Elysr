@@ -17,6 +17,15 @@ describe("archived customer reviews", () => {
     expect(getArchivedReviewSummary(slug)).toBeNull();
   });
 
+  it("never ships full archived reviewer names", () => {
+    for (const product of products) {
+      const { reviews } = getProductReviews(product.slug, product.category, 100);
+      for (const review of reviews) {
+        expect(review.name).toMatch(/^\S+(?:\s\S\.)?$/u);
+      }
+    }
+  });
+
   it("derives catalog summaries only from complete product-specific archives", () => {
     for (const product of products) {
       const summary = getArchivedReviewSummary(product.slug);

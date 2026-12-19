@@ -7,7 +7,7 @@ const features = [
   {
     icon: ShieldCheck,
     title: "منتجات مختارة",
-    desc: "مستورد من المصنع مباشرة",
+    desc: "منتجات مختارة بعناية",
     color: "text-emerald-600",
     bg: "bg-emerald-50",
   },
@@ -21,14 +21,14 @@ const features = [
   {
     icon: Lock,
     title: "خصوصية كاملة",
-    desc: "محدش يعرف المحتوى غيرك",
+    desc: "تغليف محايد للطلبات",
     color: "text-violet-600",
     bg: "bg-violet-50",
   },
   {
     icon: CreditCard,
     title: "دفع عند الاستلام",
-    desc: "ادفع كاش — صفر مخاطر",
+    desc: "ادفع كاش عند الاستلام",
     color: "text-amber-600",
     bg: "bg-amber-50",
   },

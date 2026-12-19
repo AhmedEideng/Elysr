@@ -3,7 +3,7 @@ import { getOrderAttempt, completeOrderAttempt } from "@/lib/order-attempt";
 import { MAX_ORDER_UNITS } from "../../config/order-limits.js";
 import { useScrollTracking } from "@/hooks/use-scroll-tracking";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Star,
   ShoppingCart,
@@ -216,10 +216,21 @@ function ProductPage() {
     trackRecentlyViewed(product);
   }, [product.id, trackRecentlyViewed, product]);
 
-  // GA: view_item — كل زيارة لصفحة منتج (سعر من الكتالوج الرسمي)
-  // + view_item_list للمنتجات المرتبطة (cross-sell)
+  // A rerender or StrictMode effect replay is not another product view.
+  const lastViewedProduct = useRef<string | null>(null);
   useEffect(() => {
-    trackViewItem({ id: product.id, name: product.name, price: product.price, qty: 1 });
+    if (lastViewedProduct.current === product.id) return;
+    lastViewedProduct.current = product.id;
+    trackViewItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      qty: 1,
+      category: product.category,
+    });
+  }, [product.id, product.name, product.price, product.category]);
+
+  useEffect(() => {
     if (related.length > 0) {
       trackViewItemList(
         `related_${product.id}`,

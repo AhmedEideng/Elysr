@@ -118,6 +118,7 @@ export interface TrackItem {
   name: string;
   price: number;
   qty: number;
+  category?: string;
 }
 
 /** صيغة الـ items القياسية في GA4 (item_id/item_name/price/quantity). */
@@ -128,11 +129,16 @@ function gaItems(items: TrackItem[]) {
     price: i.price,
     quantity: i.qty,
     currency: GA_CURRENCY,
+    ...(i.category ? { item_category: i.category } : {}),
   }));
 }
 
 export function trackViewItem(item: TrackItem) {
-  emit("view_item", { currency: GA_CURRENCY, items: gaItems([item]) });
+  emit("view_item", {
+    currency: GA_CURRENCY,
+    value: item.price * item.qty,
+    items: gaItems([item]),
+  });
 }
 
 export function trackAddToCart(item: TrackItem) {

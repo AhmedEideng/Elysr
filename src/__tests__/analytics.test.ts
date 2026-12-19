@@ -47,8 +47,20 @@ describe("analytics event plumbing", () => {
     expect(entry).toEqual({
       event: "view_item",
       currency: "EGP",
+      value: 100,
       items: [{ item_id: "m-01", item_name: "Test", price: 100, quantity: 1, currency: "EGP" }],
     });
+  });
+
+  it("includes product category in view_item", () => {
+    w.dataLayer = [];
+    trackViewItem({ id: "d-01", name: "Device", price: 800, qty: 1, category: "devices" });
+    const entry = lastDataLayerEntry() as {
+      items: Array<{ item_category: string }>;
+      value: number;
+    };
+    expect(entry.items[0].item_category).toBe("devices");
+    expect(entry.value).toBe(800);
   });
 
   it("calls gtag directly when it is available", () => {

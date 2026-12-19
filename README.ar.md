@@ -245,7 +245,6 @@ Elysr/
 │   ├── validate-schemas.mjs        # مجرّب JSON-LD لكل مخططات كل الصفحات
 │   ├── validate-article-sources.mjs # فحص متطلبات المصادر (مقالات جديدة)
 │   ├── data-integrity.test.mjs     # حارس الكتالوج/البيانات/شبكة redirects (بوابة البناء)
-│   ├── auto-generate-article.mjs   # خط مقالات Gemini (تشغيل يدوي)
 │   ├── optimize-images.mjs         # خط sharp WebP
 │   ├── process-hero.mjs            # معالجة صور الهيرو
 │   ├── release.mjs                 # سير bump الإصدار

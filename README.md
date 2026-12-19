@@ -182,7 +182,6 @@ the same API handlers — identical behavior, no Vercel dependency.
 │   ├── validate-schemas.mjs    # JSON-LD validator (every schema in every pre-rendered page)
 │   ├── validate-article-sources.mjs # New-article claim→source support check
 │   ├── data-integrity.test.mjs # Catalog/metadata/redirect-graph guard (build gate)
-│   ├── auto-generate-article.mjs   # Gemini article pipeline (manual trigger)
 │   ├── optimize-images.mjs     # sharp WebP pipeline
 │   ├── process-hero.mjs        # Hero image processing
 │   ├── release.mjs             # Version + cache-version bump workflow

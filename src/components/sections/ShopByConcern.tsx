@@ -37,7 +37,7 @@ export function ShopByConcern() {
       label: "القوة والأداء",
       icon: Zap,
       color: "bg-amber-500",
-      desc: "أفضل المكملات الطبيعية لدعم القوة والأداء والتحمل — تركيبات عشبية آمنة وفعالة",
+      desc: "خيارات متنوعة من المكملات لدعم القوة والأداء والتحمل",
       link: "/products/men",
       products: concernCandidates.strength
         .filter((id) => !featuredIds.has(id) && !HOMEPAGE_EXCLUDED_PRODUCT_IDS.has(id))
