@@ -112,89 +112,27 @@ describe("product metadata templates", () => {
     expect(noToken).toBe("جل سوتارا المتطور للرجال (Sotara Gel)");
   });
 
-  it("builds a complete, sentence-ended supplement description", () => {
-    const description = makeProductMetaDescription({
-      name: "كبسولات جينسنج 1650 للرجال (Ginseng 1650)",
-      nameEn: "Ginseng 1650 Capsules",
-      category: "men",
-      description: "وصف طويل لا يستخدم كقص ميكانيكي داخل الوصف المختصر.",
-      stock: 10,
-    });
-
-    expect(description.length).toBeLessThanOrEqual(155);
-    expect(description).toContain("مكمل غذائي");
-    expect(description).not.toMatch(/\d+\s*ج\.م/);
-    expect(description).not.toMatch(/السعر|تعليمات|وفق|النشرة/);
-    expect(description).toContain("شحن سري ودفع عند الاستلام");
-    expect(description).toContain("اليسر ميديكال");
-    expect(description.endsWith(".")).toBe(true);
-  });
-
-  // (2026-10-14) «الصيغة الرابحة» المستعادة بقرار المالكة: تقييم حقيقي +
-  // سعر + خطاف فريد لكل منتج — بلا صدى للعنوان في البداية. الأرقام من نفس
-  // مصدر aggregateRating في السكيمَا (rating/reviews في بيانات المنتج).
-  it("restores the owner-approved rich formula (stars + price + hook, no title echo)", () => {
-    const rich = makeProductMetaDescription({
-      id: "m-01",
-      name: "كبسولات هامر أوف ثور الألمانية الأصلية المستوردة (Hammer of Thor)",
-      nameEn: "Original German Hammer of Thor Capsules",
-      category: "men",
-      description: "وصف طويل لا يستخدم كقص ميكانيكي داخل الوصف المختصر.",
-      price: 520,
-      stock: 10,
-      rating: 4.9,
-      reviews: 48,
-    });
-
-    expect(rich.length).toBeLessThanOrEqual(155);
-    expect(rich.startsWith("⭐4.9/5 من 48 تقييماً — ")).toBe(true);
-    expect(rich).toContain("520 ج.م");
-    expect(rich).toContain("شحن سري ودفع عند الاستلام");
-    expect(rich).toContain("اليسر ميديكال");
-    expect(rich.startsWith("كبسولات هامر")).toBe(false);
-    expect(rich.endsWith(".")).toBe(true);
-  });
-
-  it("includes a raw first-benefit excerpt except for the approved Kreva historical meta", () => {
+  it("uses distinct product-specific descriptions without commercial boilerplate", () => {
     expect(products).toHaveLength(91);
-
-    for (const catalogProduct of products.filter((p) => p.id !== "m-60")) {
-      const rawBenefit = catalogProduct.benefits?.[0]?.trim().replace(/\s+/g, " ");
-      expect(rawBenefit, `Missing first benefit for ${catalogProduct.id}`).toBeTruthy();
-
-      const description = makeProductMetaDescription(catalogProduct);
+    const descriptions = products.map((product) => makeProductMetaDescription(product));
+    expect(new Set(descriptions).size).toBe(products.length);
+    for (const description of descriptions) {
       expect(description.length).toBeLessThanOrEqual(155);
-      expect(description).toContain(rawBenefit!.slice(0, Math.min(15, rawBenefit!.length)));
+      expect(description).not.toMatch(/السعر|شحن سري|الدفع عند الاستلام|ج\.م|…|⭐/);
+      expect(description).not.toMatch(/\.$/);
     }
   });
 
-  it("preserves source benefit claims without rewriting them", () => {
-    const rawBenefit = "يحسن تدفق الدم ويضمن علاج الانتصاب بأمان";
-    const description = makeProductMetaDescription({
-      id: "m-unreviewed",
-      name: "منتج اختبار",
-      category: "men",
-      description: "وصف اختبار.",
-      benefits: [rawBenefit],
-      stock: 1,
-    });
-
-    expect(description).toContain(rawBenefit);
-  });
-
-  it("omits stars when the product has no approved rating data", () => {
-    const plain = makeProductMetaDescription({
-      name: "كريم اختبار بلا تقييم (Test Cream)",
-      category: "men",
-      description: "وصف اختبار.",
-      price: 100,
-      stock: 5,
-    });
-
-    expect(plain.length).toBeLessThanOrEqual(155);
-    expect(plain).not.toContain("⭐");
-    expect(plain).toContain("100 ج.م");
-    expect(plain).toContain("شحن سري ودفع عند الاستلام");
+  it("falls back to the product identity for unreviewed future products", () => {
+    expect(
+      makeProductMetaDescription({
+        id: "unknown",
+        name: "منتج اختبار",
+        category: "men",
+        description: "وصف اختبار.",
+        price: 100,
+      }),
+    ).toBe("منتج اختبار");
   });
 });
 
@@ -210,11 +148,11 @@ describe("Kreva product search context", () => {
     expect(kreva.stock).toBe(5000);
     // (2026-11-14) بطلب المالكة: كريفا بقى بنفس نمط باقي الكتالوج في ألقاب
     // البحث (كانت غائبة فكان بيظهر متأخر في نتائج مثل «جل تأخير»).
-    // الاسم والوصف والاستخدام والميتا المستعادة في 17 أغسطس لم تُمسّ.
+    // الاسم والوصف والاستخدام لم تُمسّ؛ الميتا حدّثت ضمن مراجعة جميع المنتجات.
     expect(kreva.searchAliases).toEqual(["كريڨا", "كريڨه", "جل كريفا", "جل تأخير", "Kreva Gel"]);
     expect(kreva.description).toContain("هو تركيبة جل كريمي متخصصة ثنائية المفعول (ساخن وبارد)");
     expect(makeProductMetaDescription(kreva)).toBe(
-      "جل كريفا للرجال (Kreva Gel 50GM) هو تركيبة جل كريمي متخصصة ثنائية المفعول (ساخن وبارد) لدعم الأداء والتحكم في وقت العلاقة. يجمع زيت Cayenne Oil الذي ينشط…",
+      "جل كريفا للرجال 50 جم، جل موضعي بإحساس ساخن وبارد لدعم التحكم في وقت العلاقة",
     );
     expect(kreva.usage).toBe(
       "اغسل المنطقة جيداً وجففها. ضع طبقة رقيقة من جل كريفا على العضو ودلكه بلطف لمدة 2 إلى 5 دقائق حتى يمتص تماماً. اتركه لمدة 15 إلى 20 دقيقة، ثم اغسل العضو جيداً بالماء والصابون قبل الجماع. للاستخدام الخارجي فقط. تجنب ملامسة العينين أو الجروح المفتوحة. توقف فوراً إذا ظهر أي تهيج أو احمرار.",

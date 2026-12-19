@@ -174,73 +174,33 @@ try {
     "Every catalog product must have one reviewed Product Meta profile",
   );
 
-  // (2026-10-15 — owner direction): use the raw first catalog benefit in
-  // product meta copy. The source benefit is not medically verified here; keep
-  // the implementation tied to the product record and within the snippet cap.
+  const { PRODUCT_META_DESCRIPTIONS } = await vite.ssrLoadModule(
+    "/src/data/product-meta-descriptions.ts",
+  );
+  assert.deepEqual(Object.keys(PRODUCT_META_DESCRIPTIONS).sort(), products.map((p) => p.id).sort());
+  // Every reviewed product gets a distinct, complete, factual description.
+  const descriptions = new Set();
   for (const product of products) {
     const profile = PRODUCT_META_PROFILES[product.id];
     const description = makeProductMetaDescription(product);
-    assert.ok(profile, `Product Meta profile missing: ${product.slug}`);
-    if (product.category === "devices") {
-      assert.equal(profile.form, "device", `Device form drifted: ${product.slug}`);
-    }
-    if (profile.form === "topical") {
-      assert.match(
-        description,
-        /كريم|جل|بخاخ|مناديل|موضعي|cream|gel|spray|wipes/i,
-        `Topical form missing: ${product.slug}`,
-      );
-    }
-    if (profile.form === "device") {
-      assert.match(
-        description,
-        /جهاز|مضخة|طقم|حقيبة|pump|device/i,
-        `Device form missing: ${product.slug}`,
-      );
-    }
-    assert.ok(
-      description.length <= 155,
-      `Product meta description too long: ${product.slug} (${description.length})`,
-    );
-    // Explicit owner exception: Kreva uses its literal 17 August meta, not
-    // the later first-benefit/shipping template. Keep an exact regression guard.
-    // (Round 9) النص اتغيّر مع إزالة «الألماني المتطور/بعناية/التحكم الكامل»
-    // من وصف المنتج (ادعاءات أصل وكليشيهات) — السعر والمخزون والغياب عن
-    // التقييمات كما هي، والغرض من الحارس باقٍ: الميتا مش من القالب.
-    if (product.id === "m-60") {
-      assert.equal(
-        description,
-        "جل كريفا للرجال (Kreva Gel 50GM) هو تركيبة جل كريمي متخصصة ثنائية المفعول (ساخن وبارد) لدعم الأداء والتحكم في وقت العلاقة. يجمع زيت Cayenne Oil الذي ينشط…",
-      );
-      assert.equal(product.price, 400);
-      assert.equal(product.stock, 5000);
-      assert.equal(product.rating, undefined);
-      assert.equal(product.reviews, undefined);
-      continue;
-    }
-    const firstBenefit = String(product.benefits?.[0] ?? "")
-      .trim()
-      .replace(/\s+/g, " ");
-    assert.ok(firstBenefit, `Product first benefit missing: ${product.slug}`);
-    assert.ok(
-      description.includes(firstBenefit.slice(0, Math.min(15, firstBenefit.length))),
-      `Product meta description is missing its raw first-benefit excerpt: ${product.slug}`,
-    );
-    // (2026-10-14) السعر الرقمي («520 ج.م») مسموح الآن بقرار صريح من المالكة
-    // (استعادة الصيغة الرابحة لما قبل 13/09) — كان محظوراً منذ 22/09.
-    assert.match(
+    assert.ok(profile?.hook, `Product Meta profile missing: ${product.slug}`);
+    assert.equal(
       description,
-      /شحن سري ودفع عند الاستلام|غير متوفر حالياً/,
-      `Product meta availability missing: ${product.slug}`,
+      PRODUCT_META_DESCRIPTIONS[product.id],
+      `Description drifted: ${product.slug}`,
     );
-    assert.match(description, /شحن سري/, `Product meta shipping missing: ${product.slug}`);
-    assert.match(description, /اليسر ميديكال/, `Product meta brand missing: ${product.slug}`);
-    assert.match(
-      description,
-      /[.!؟]$/,
-      `Product meta description must end as a sentence: ${product.slug}`,
-    );
+    assert.ok(description.length <= 155, `Description exceeds internal budget: ${product.slug}`);
+    assert.doesNotMatch(description, /السعر|الدفع عند الاستلام|شحن سري|ج\.م|…|⭐/);
+    assert.doesNotMatch(description, /\.$/);
+    assert.ok(!descriptions.has(description), `Duplicate description: ${product.slug}`);
+    descriptions.add(description);
+    if (product.category === "devices") assert.equal(profile.form, "device");
   }
+  const kreva = products.find((product) => product.id === "m-60");
+  assert.equal(kreva.price, 400);
+  assert.equal(kreva.stock, 5000);
+  assert.equal(kreva.rating, undefined);
+  assert.equal(kreva.reviews, undefined);
   // config-db.json = artifact للسيرفر (مش مصدر): الشحن/العروض/نسبة الباقة
   // مولّد من مصادر TS وقت البناء (SSOT = TS).
   // لو حد عدّل الـ JSON يدويًا، هيفشل الـ test هنا حتى يعمل build.

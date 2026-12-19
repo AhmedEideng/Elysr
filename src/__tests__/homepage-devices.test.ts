@@ -26,7 +26,7 @@ describe("homepage device selection and manual pump price", () => {
     expect(pump.description).not.toMatch(/جنيه|ج\.م|EGP/);
     expect(pump.description).not.toMatch(/700|٧٠٠/);
     expect(getProductFAQs(pump).some((f) => f.answer.includes("800 جنيه"))).toBe(true);
-    expect(makeProductMetaDescription(pump)).toContain("800 ج.م");
+    expect(makeProductMetaDescription(pump)).not.toContain("800 ج.م");
     expect(pump.stock).toBe(5000);
   });
 });

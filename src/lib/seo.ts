@@ -5,7 +5,7 @@
  */
 
 import { assetUrl } from "@/lib/cache";
-import { PRODUCT_META_PROFILES } from "@/data/product-meta";
+import { PRODUCT_META_DESCRIPTIONS } from "@/data/product-meta-descriptions";
 import {
   getArchivedReviewSummary,
   getProductReviews,
@@ -77,143 +77,18 @@ type ProductMetaInput = {
   usage?: string;
 };
 
-type ResolvedProductMetaProfile = {
-  hook: string;
-  form: "oral" | "topical" | "device";
-};
-
-const TOPICAL_NAME_PATTERN =
-  /(?:^|[\s(،؛,:])(?:كريم|جل|بخاخ|رذاذ|مناديل|cream|gel|spray|wipes)(?=$|[\s)،؛,.:_-])/i;
-
 /**
- * Product form is resolved from an explicit, reviewed profile keyed by the
- * stable product id. The fallback deliberately looks only at the product name
- * and category; ingredients/usage are not allowed to classify the product.
- */
-function resolveProductMetaProfile(p: ProductMetaInput): ResolvedProductMetaProfile {
-  if (p.id && PRODUCT_META_PROFILES[p.id]) return PRODUCT_META_PROFILES[p.id];
-  if (p.category === "devices") return { form: "device", hook: "جهاز للاستخدام الشخصي" };
-  if (TOPICAL_NAME_PATTERN.test(`${p.name} ${p.nameEn ?? ""}`)) {
-    return { form: "topical", hook: "منتج موضعي للاستخدام الخارجي" };
-  }
-  if (p.category === "women") return { form: "oral", hook: "منتج للنساء بتركيبة عملية" };
-  return { form: "oral", hook: "مكمل غذائي للرجال" };
-}
-
-function productAudienceSuffix(p: ProductMetaInput, hook: string): string {
-  if (p.category === "devices") return "";
-  const context = `${p.name} ${p.nameEn ?? ""} ${hook}`;
-  if (
-    /للرجال|للنساء|للزوجين|for men|for women|for him|for her|\bman\b|\bwomen\b|\bmen\b/i.test(
-      context,
-    )
-  ) {
-    return "";
-  }
-  return p.category === "women" ? " للنساء" : " للرجال";
-}
-
-function compactPhrase(text: string, maxLength: number): string {
-  const clean = String(text).trim().replace(/\s+/g, " ");
-  if (clean.length <= maxLength) return clean;
-  const cut = clean.slice(0, maxLength);
-  const lastSpace = cut.lastIndexOf(" ");
-  return (lastSpace > 12 ? cut.slice(0, lastSpace) : cut).trimEnd();
-}
-
-function compactProductName(name: string, maxLength = 46): string {
-  const clean = String(name).trim().replace(/\s+/g, " ");
-  if (clean.length <= maxLength) return clean;
-
-  // Keep the Arabic product identity first; the English name remains in the
-  // title, visible product heading, and Product structured data.
-  const withoutEnglish = clean.replace(/\s*\([^)]*\)\s*$/, "").trim();
-  const candidate = withoutEnglish || clean;
-  if (candidate.length <= maxLength) return candidate;
-
-  const cut = candidate.slice(0, maxLength);
-  const lastSpace = cut.lastIndexOf(" ");
-  const trimmed = (lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trimEnd();
-  // (2026-11-15) لو القطع وقع بعد فاصل («— 12 كيس × 16 جم») كانت الميتا تطلع
-  // «(Red Bull) —: …». نشيل أي فاصل معلّق في الآخر قبل لصق النقطتين.
-  return trimmed.replace(/[\s—–\-،,·:]+$/u, "");
-}
-
-/**
- * Keeps the catalog's raw first benefit wording, trimming only at a word
- * boundary when the full snippet would exceed the meta-description budget.
- */
-function compactRawBenefit(text: string, maxLength: number): string {
-  const clean = String(text).trim().replace(/\s+/g, " ");
-  if (clean.length <= maxLength) return clean;
-  if (maxLength <= 1) return "…";
-
-  const cut = clean.slice(0, maxLength - 1);
-  const lastSpace = cut.lastIndexOf(" ");
-  const base = lastSpace > 0 ? cut.slice(0, lastSpace) : cut;
-  return `${base.trimEnd()}…`;
-}
-
-/**
- * Builds a product meta description from the catalog's raw first benefit when
- * available. The benefit wording is not medically reviewed or rewritten here;
- * it is only whitespace-normalized and clipped at a word boundary if needed.
+ * A concise product-specific identity and factual detail from the catalog.
+ * No prices, delivery promises, ratings or generic sales boilerplate.
+ * Search results may use a different snippet, and no fixed length guarantees display.
  */
 export function makeProductMetaDescription(p: ProductMetaInput, maxLength = 155): string {
-  // Owner-requested 17 August 2026 copy restoration, scoped to Kreva only.
-  // The historical page used the first 155 characters of its description.
-  if (p.id === "m-60") return makeMetaDescription(p.description, maxLength);
-
-  const profile = resolveProductMetaProfile(p);
-  const name = compactProductName(p.name);
-  const hook = `${profile.hook}${productAudienceSuffix(p, profile.hook)}`;
-  const brand = "اليسر ميديكال";
-  const hasApprovedStars = Boolean(
-    p.rating &&
-    p.reviews &&
-    Number.isFinite(p.rating) &&
-    p.rating >= 1 &&
-    p.rating <= 5 &&
-    Number.isInteger(p.reviews) &&
-    p.reviews >= 1,
-  );
-  const stars = hasApprovedStars ? `⭐${p.rating}/5 من ${p.reviews} تقييماً — ` : "";
-  const priceInline = p.price ? `، ${p.price} ج.م` : "";
-  const ship =
-    p.stock === 0 ? "غير متوفر حالياً — شحن سري عند التوفر." : "شحن سري ودفع عند الاستلام.";
-  const rawBenefit = p.benefits?.[0]?.trim().replace(/\s+/g, " ");
-
-  if (rawBenefit) {
-    const suffix = `${priceInline}. ${ship} ${brand}.`;
-    // Reserve enough room for a meaningful raw excerpt, then compact only the
-    // product name and benefit excerpt to keep the full template within 155.
-    const nameBudget = Math.max(1, Math.min(46, maxLength - stars.length - suffix.length - 26));
-    const benefitName = compactProductName(p.name, nameBudget);
-    const prefix = `${stars}${benefitName}: `;
-    const benefitBudget = maxLength - prefix.length - suffix.length;
-    const excerpt = compactRawBenefit(rawBenefit, benefitBudget);
-    const candidate = `${prefix}${excerpt}${suffix}`;
-    if (candidate.length <= maxLength) return candidate;
-  }
-
-  const variants = stars
-    ? [
-        `${stars}${name}: ${hook}${priceInline}. ${ship} ${brand}.`,
-        `${stars}${compactProductName(p.name, 36)}: ${compactPhrase(hook, 46)}${priceInline}. ${ship} ${brand}.`,
-        `${stars}${compactProductName(p.name, 28)}${priceInline}: ${compactPhrase(hook, 38)}. ${ship} ${brand}.`,
-        `${stars}${compactProductName(p.name, 22)}${priceInline}. ${ship} ${brand}.`,
-      ]
-    : [
-        `${hook} — ${name}${priceInline}. ${ship} ${brand}.`,
-        `${hook} — ${compactProductName(p.name, 34)}${priceInline}. ${ship} ${brand}.`,
-        `${compactPhrase(hook, 60)} — ${compactProductName(p.name, 26)}${priceInline}. ${ship} ${brand}.`,
-      ];
-
-  const complete = variants.find((variant) => variant.length <= maxLength);
-  if (complete) return complete;
-
-  // Keep the sentence complete even for a future unusually long product name.
-  return `${compactPhrase(hook, 50)}. ${ship} ${brand}.`;
+  const name = String(p.name).trim().replace(/\s+/g, " ");
+  const full = (p.id && PRODUCT_META_DESCRIPTIONS[p.id]) || name;
+  if (full.length <= maxLength) return full;
+  // Fallback for future catalog additions: prefer a complete identity over a
+  // misleading mid-sentence cut. Existing reviewed entries all fit in full.
+  return name.length <= maxLength ? name : makeMetaDescription(name, maxLength);
 }
 const DEFAULT_OG = `${SITE_URL}/og-default.webp`;
 
