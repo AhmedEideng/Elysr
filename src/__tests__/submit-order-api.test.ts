@@ -149,6 +149,14 @@ describe("submit-order payload validation", () => {
     expect(validateOrderPayload(payload)).toBe("Invalid item quantity");
   });
 
+  it.each(["m-06", "m-31", "m-33", "m-48"])("rejects orders for unavailable product %s", (id) => {
+    const unavailable = products.find((p) => p.id === id)!;
+    expect(unavailable.stock).toBe(0);
+    const payload = validPayload();
+    payload.items[0] = { id, name: unavailable.name, qty: 1, price: unavailable.price };
+    expect(validateOrderPayload(payload)).toBe(`Product out of stock: ${id}`);
+  });
+
   it("rejects quantities above official stock", () => {
     const payload = validPayload();
     payload.items[0].qty = product.stock + 1;

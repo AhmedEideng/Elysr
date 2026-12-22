@@ -62,9 +62,10 @@ describe("women's gum wording and owner-confirmed Marcin form", () => {
     // وكل باقة لا تزال 3 منتجات بلا تكرار.
     // (m-42 · 2026-11-15) تحوّل من «أكياس» إلى «عسل» فخرج من مرشحي الأكياس
     // ودخل مرشحي العسل — إعادة ترتيب مقصودة، والعدد 3 لكل باقة كما هو.
+    // المنتجات الأربعة غير المتاحة استُبعدت من الاقتراحات، فتغيّرت ست باقات فقط.
     const bundles = products.map((p) => [p.id, getCrossSellsForProduct(p).map((item) => item.id)]);
     expect(createHash("sha256").update(JSON.stringify(bundles)).digest("hex")).toBe(
-      "9d4285e29b821c3c48f097f0bf3535ecdd35507a0dbfb004e31b175d301f844a",
+      "979ab3541bcb6dff0c88abb4bcc1d4ba79e8b1190cf101c549f81041d3a8e0b3",
     );
   });
 });

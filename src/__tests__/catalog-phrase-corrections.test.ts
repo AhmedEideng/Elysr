@@ -17,9 +17,11 @@ describe("phrase-only catalog corrections", () => {
       );
     }
     const copyFields = new Set(["description", "benefits", "ingredients", "usage"]);
+    const temporarilyUnavailable = new Set(["m-06", "m-31", "m-33", "m-48"]);
+    for (const id of temporarilyUnavailable) expect(byId(id).stock, id).toBe(0);
     const fields = products.map((p) =>
       Object.fromEntries(
-        Object.entries(p)
+        Object.entries(temporarilyUnavailable.has(p.id) ? { ...p, stock: 5000 } : p)
           .filter(([k]) => !copyFields.has(k))
           .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
       ),

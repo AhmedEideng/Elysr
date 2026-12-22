@@ -492,7 +492,7 @@ if (existsSync(feedPath)) {
   const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
   let feedMissingBrand = 0;
   const feedSeen = new Set();
-  const eligible = products.filter((p) => !isMerchantFeedExcluded?.(p));
+  const eligible = products.filter((p) => p.stock > 0 && !isMerchantFeedExcluded?.(p));
   if (items.length !== eligible.length)
     add(
       "error",

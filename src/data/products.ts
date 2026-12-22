@@ -70,7 +70,6 @@ function pickVariedBundleSuggestions(product: Product, preferredIds: string[] = 
       candidate.id !== "w-26" &&
       // Marcin's form correction must not reshuffle the approved bundle pool.
       candidate.id !== "w-21" &&
-      candidate.stock > 0 &&
       !getOralSolidForm(candidate) &&
       !preferredIdsSet.has(candidate.id),
   );
@@ -83,6 +82,7 @@ function pickVariedBundleSuggestions(product: Product, preferredIds: string[] = 
   const chosen: Product[] = [];
   for (const candidate of [...preferred, ...rotated]) {
     if (chosen.length === 2) break;
+    if (candidate.stock <= 0) continue;
 
     const candidateType = getBundleProductType(candidate);
     const hasSameType = [product, ...chosen].some(

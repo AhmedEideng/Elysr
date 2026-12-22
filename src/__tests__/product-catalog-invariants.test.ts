@@ -278,19 +278,28 @@ describe("شبكة المنتجات ذات الصلة", () => {
   });
 });
 
-/**
- * (2026-11-15 · توجيه المالك) «المنتجات متوفرة دائمًا لدى» — لا مسار نفاد.
- */
-describe("سياسة التوفّر الدائم", () => {
-  it("لا منتج بمخزون صفر (0 تعني خطأ بيانات لا حالة بيع)", () => {
+/** حالة المخزون بناءً على توجيه المالك — الصفحات تبقى متاحة للفهرسة. */
+describe("حالة نفاد المخزون", () => {
+  it("يحدد المنتجات الأربعة غير المتاحة ويُبقي تيتان جولد متاحًا", () => {
     const zero = products.filter((product) => product.stock === 0).map((product) => product.id);
-    expect(zero).toEqual([]);
+    expect(zero.sort()).toEqual(["m-06", "m-31", "m-33", "m-48"]);
+    expect(products.find((product) => product.id === "m-32")!.stock).toBeGreaterThan(0);
   });
 
-  it("سكيما المنتج تصرّح InStock لكل منتج", () => {
+  it("سكيما المنتج تعكس حالة المخزون الفعلية", () => {
     for (const product of products) {
-      const schema = productSchema(product);
-      expect(schema.offers?.availability, product.id).toBe("https://schema.org/InStock");
+      const expected =
+        product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+      expect(productSchema(product).offers?.availability, product.id).toBe(expected);
+    }
+  });
+
+  it("لا تقترح الباقات منتجات غير متوفرة", () => {
+    for (const product of products) {
+      expect(
+        getCrossSellsForProduct(product).every((item) => item.stock > 0),
+        product.id,
+      ).toBe(true);
     }
   });
 });
