@@ -92,7 +92,7 @@ export function ProductCard({
         </span>
       )}
       {product.stock <= 0 && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[2rem] bg-background/70 backdrop-blur-[2px]">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[2rem] bg-background/70 backdrop-blur-[2px]">
           <span className="rounded-full bg-destructive px-4 py-1.5 text-xs font-bold text-destructive-foreground">
             نفد المخزون
           </span>
